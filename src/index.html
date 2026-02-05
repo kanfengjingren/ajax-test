@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+
+</style>
+
+<body>
+    <button id="ajaxGet">发送get请求</button>
+    <button id="ajaxPost">发送post请求</button>
+    <button id="sse">sse流式传输</button>
+
+
+
+    <div id="show"></div>
+    <script>
+        const ajaxGet = document.getElementById('ajaxGet');
+        const ajaxPost = document.getElementById('ajaxPost');
+        const sse = document.getElementById('sse');
+        ajaxGet.onclick = () => {
+            sendAjaxGet();
+        }
+        ajaxPost.onclick = () => {
+            sendAjaxPost();
+        }
+        sse.onclick = () => {
+            fetchSSE();
+        }
+        const sendAjaxGet = () => {
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', 'http://localhost:3000/api/get')
+            xhr.onreadystatechange = () => {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    console.log(xhr.responseText);
+                    
+                }
+            }
+            xhr.send();
+        }
+        const sendAjaxPost = () => {
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', 'http://localhost:3000/api/post')
+            xhr.onreadystatechange = () => {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    console.log(JSON.parse(xhr.responseText));
+
+                }
+            }
+            xhr.send(JSON.stringify({
+                name: 'ymk',
+                age: 22
+            }));
+        }
+
+
+
+        const fetchSSE = () => {
+            fetch('http://localhost:3000/api/sse').then(async res => {
+                console.log(res.body);
+                const reader = res.body.getReader();
+                const decode = new TextDecoder('utf-8');
+                
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) {
+                        break;
+                    }
+                    const show = document.getElementById('show');
+                    let str = decode.decode(value)
+                    show.innerText += str.split('data:')[1];
+                    
+                }
+            
+                
+                
+            })
+        }
+        
+        
+
+
+    </script>
+</body>
+
+</html>

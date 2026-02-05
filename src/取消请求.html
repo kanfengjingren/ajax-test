@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <button id="send">发送请求</button>
+    <button id="stop">取消请求</button>
+    <script>
+        const sendBtn = document.getElementById('send');
+        const stopBtn = document.getElementById('stop');
+        
+
+        const abort = new AbortController();
+
+        sendFetch = ()=>{
+            fetch('http://localhost:3000/api/get4',{
+                method:'GET',
+                signal:abort.signal
+            }).then(res=>res.text()).then(value=>{
+                console.log(value);
+                
+            }).catch(err=>{
+                //怎么知道这是取消的呢？
+                if(err.name === 'AbortError'){
+                    console.log("请求被取消了");
+                    
+                }else{
+                    console.log(err);
+                    
+                } 
+            })
+        }
+
+        sendBtn.onclick = ()=>{
+            sendFetch();
+        }
+        stopBtn.onclick = ()=>{
+            abort.abort();
+        }
+    </script>
+</body>
+</html>

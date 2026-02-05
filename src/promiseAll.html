@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <button>send</button>
+    <script>
+        let promise1 = fetch('http://localhost:3000/api/get1').then(res=>res.text())
+        let promise2 = fetch('http://localhost:3000/api/get2').then(res=>res.text())
+        let promise3 = fetch('http://localhost:3000/api/get3').then(res=>res.text())
+        
+        Promise.all([promise1,promise2,promise3]).then(value=>{
+            console.log(value);
+            
+        });
+
+    </script>
+</body>
+</html>

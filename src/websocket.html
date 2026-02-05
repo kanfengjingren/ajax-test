@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <input type="text">
+    <button id="send">发送</button>
+    <button id="stop">关闭连接</button>
+    <ul></ul>
+    <script>
+        const socket = new WebSocket('ws://localhost:8080');
+        socket.addEventListener('open',()=>{
+            console.log('连接到服务器');
+            socket.send('你好服务器');
+        });
+        const btn = document.querySelector('button');
+        const input = document.querySelector('input');
+        btn.onclick = ()=>{
+            let str = input.value;
+            socket.send(str);
+            input.value = '';
+        }
+        socket.addEventListener('message',(e)=>{
+            
+            console.log('收到服务端消息:'+e.data);
+            const ul = document.querySelector('ul')
+            let li = document.createElement('li');
+            if(JSON.parse(e.data).type === 'message'){
+                li.innerText = JSON.parse(e.data).message;
+                ul.append(li);
+            }
+            
+            
+        });
+        const stop = document.getElementById('stop');
+        stop.onclick = ()=>{
+            socket.send('用户断开连接');
+            socket.close();
+        }
+    </script>
+</body>
+</html>
